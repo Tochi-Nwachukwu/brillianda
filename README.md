@@ -48,6 +48,7 @@ curl -H "Host: surebloom.localhost:4000" http://localhost:4000/v1/school
 | 18 Student portal (B6) | Student role and invitations, student home, timetable, report card | ✅ |
 | 19 Question bank (B7) | Bank per subject and class, AI drafting (Gemini) with a monthly allowance; lesson notes up to 20,000 characters, read from photos and PDFs (A3) | ✅ API (generating off until the terms are cleared, `docs/decisions.md` #11) |
 | 20 CBT (B8) | Tests from the bank, the server's clock, self-marking, theory marking, scores into sheets | ✅ |
+| 21 Parent links | One link per child for schools with no parent contacts; sign-up, second child, revoking | ✅ |
 | 5 Hardening | Branding and logos ✅, trial requests ✅; speed, security review, production setup | in progress |
 
 ## Email

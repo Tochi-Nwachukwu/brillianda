@@ -32,6 +32,7 @@ export {
   registers,
   registerMarks,
   parentLinks,
+  parentJoinLinks,
   userPhotos,
   teamMembers,
   teamSessions,

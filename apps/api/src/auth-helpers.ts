@@ -61,7 +61,7 @@ export async function startSession(
   tx: Tx,
   school: ResolvedSchool,
   userId: string,
-  method: "password" | "handover" | "magic_link" | "password_reset" | "invitation",
+  method: "password" | "handover" | "magic_link" | "password_reset" | "invitation" | "parent_link",
 ): Promise<void> {
   const { token, sessionId, expiresAt } = await createSession(tx, c.get("deps").secret, {
     schoolId: school.id,

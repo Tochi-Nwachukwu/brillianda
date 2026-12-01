@@ -15,7 +15,8 @@
     "seed:test-school": "tsx scripts/seed-test-school.ts",
     "seed:test-teachers": "tsx scripts/seed-test-teachers.ts",
     "seed:test-parent": "tsx scripts/seed-test-parent.ts",
-    "team:add": "tsx scripts/team-add.ts"
+    "team:add": "tsx scripts/team-add.ts",
+    "ai:check": "tsx scripts/ai-check.ts"
   },
   "dependencies": {
     "@brillianda/auth": "workspace:*",

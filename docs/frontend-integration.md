@@ -540,3 +540,19 @@ No AI is involved in CBT: tests are built from saved bank questions, and marking
 | `getMyLessonsToday`, `getStudentTimetable`, student home | as before | | Each class's own timetable's periods; a teacher's day is in time order across timetables |
 
 A class follows the timetable its level's section is in, else the first (your `groupFor`).
+
+**1 December 2026** (parent links: your docs/backend-request-parent-links.md)
+
+| Your function | Endpoint | Who | Notes |
+|---|---|---|---|
+| `getParentLinksPage` | `GET /v1/parent-links` → `ParentLinksPage` | owner, admin | Current (active) students, A to Z. `guardianName` and `access` are the child's primary guardian record's. `link` is the child's unused, unexpired link. `expiresAt` in ms |
+| `makeParentLinks` | `POST /v1/parent-links` `{ studentIds }` → `{ links }` | owner, admin | 1 to 200 (422 `#/studentIds`). A new link revokes the child's unused one. Children whose guardian already uses the parent app, and unknown or former students, are left out. Change history: "Made parent links for 12 children" |
+| `getParentLink` | `GET /v1/parent-links/{token}` → `ParentLinkPreview` | no session | Always 200: `status` is `open`, `used`, `expired` or `invalid` (unknown, replaced, cancelled, another school's, or the child was removed). For `invalid`, the names are empty |
+| `acceptParentLink` | `POST /v1/parent-links/{token}/accept` `{ fullName, email, phone?, password }` → 204 | no session | Signs in with the same cookies as accepting an invitation. 410 `link_invalid` for a link that can't be used; 409 `conflict` with `#/email` for an email that has an account (nothing else said); 422 `#/phone` and so on. Change history: "Joined the parent app" |
+| (step 5) | `POST /v1/parent-links/{token}/accept` with `{}` or no body → 204 | a parent signed in here | Adds the child to their account. 401 without a session, 403 for staff. Change history: "Added Ben Obi to their parent account" |
+
+- **A link lasts 30 days** and works once. Endpoints 3 and 4 allow 30 requests per 10 minutes per address.
+- **The URL** is built the same way as the links in invitation emails: `https://<school>.<root>/parent-link/<token>` in production, and staging's own form of the school address there.
+- **Attaching.** The new account takes over the child's primary guardian record (its email is set, and its phone if given). If the child has none, a guardian record is made from what the parent typed. If someone already uses the parent app with that record (they joined after the link was made), the new parent gets a guardian record of their own for the child, so two parents can follow one child.
+- **The parent's email isn't verified** by this, since nothing was sent to it. Signing in with a magic link later verifies it.
+- `DELETE /v1/guardians/{id}/access` now also cancels the unused links of that guardian's children.

@@ -726,6 +726,38 @@ export const parentLinks = pgTable(
   ],
 ).enableRLS();
 
+/**
+ * A link made for one child (parent links, 30 Nov 2026): whoever opens it sets up a parent account
+ * that follows the child. For schools with no parent email or phone on file. Works once, for 30
+ * days. The token isn't stored: it is an HMAC of the row's id, so the page can show it again, and
+ * only its hash is kept for lookup (routes/parent-links.ts).
+ */
+export const parentJoinLinks = pgTable(
+  "parent_join_links",
+  {
+    id: id(),
+    schoolId: schoolId(),
+    studentId: uuid().notNull(),
+    tokenHash: text().notNull().unique(),
+    expiresAt: timestamp({ withTimezone: true }).notNull(),
+    usedAt: timestamp({ withTimezone: true }),
+    usedBy: uuid().references(() => users.id, { onDelete: "set null" }),
+    revokedAt: timestamp({ withTimezone: true }),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+    createdBy: uuid(),
+    updatedBy: uuid(),
+  },
+  (t) => [
+    unique("parent_join_links_school_id_id_key").on(t.schoolId, t.id),
+    foreignKey({ name: "parent_join_links_student_fk", columns: [t.schoolId, t.studentId], foreignColumns: [students.schoolId, students.id] }).onDelete("cascade"),
+    // One unused link per child: a new one revokes the old.
+    uniqueIndex("parent_join_links_one_open_idx").on(t.schoolId, t.studentId).where(sql`${t.usedAt} IS NULL AND ${t.revokedAt} IS NULL`),
+    schoolIsolation(t.schoolId),
+    backupRead(),
+  ],
+).enableRLS();
+
 // ——— Results (C2) ———
 // A term is keyed "<session start year>-<term number>" (e.g. "2026-1"), as the front end keys it,
 // so results don't depend on whether the calendar was saved or later edited.

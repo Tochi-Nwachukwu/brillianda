@@ -7,7 +7,8 @@
  *   GET    /v1/parents                     guardians with children here, contacts, parent-app access
  *   POST   /v1/guardians/{id}/invite       invite one guardian, by the email on their record
  *   POST   /v1/parents/invite-all          every guardian with an email who isn't invited yet
- *   DELETE /v1/guardians/{id}/access       end their access, or cancel their invite (records stay)
+ *   DELETE /v1/guardians/{id}/access       end their access, or cancel their invite and their children's
+ *                                          unused parent links (records stay)
  * Parents:
  *   GET    /v1/me/children                 the parent's home
  *
@@ -51,6 +52,7 @@ import { birthdayFor, birthdaySettingsOf } from "./birthdays.js";
 import { BookListSchema, bookListsFor } from "./booklists.js";
 import { ChildDetailsSchema, childrenOfParent, CorrectionRowSchema, correctionsForChildren, detailsOf } from "./corrections.js";
 import { armOptions } from "./classes.js";
+import { revokeLinksOfGuardian } from "./parent-links.js";
 import { buildReportCard, computeClass, publishedFor, ReportCardSchema, reportTermsOf } from "./reports.js";
 import { resultsTermOf, type ResultsTerm } from "./results.js";
 
@@ -315,6 +317,8 @@ parentRoutes.openapi(
         .update(invitations)
         .set({ revokedAt: new Date(), updatedBy: auth.user.id })
         .where(and(eq(invitations.guardianId, id), eq(invitations.role, "parent"), isNull(invitations.acceptedAt), isNull(invitations.revokedAt)));
+      // Their children's unused parent links stop working too.
+      await revokeLinksOfGuardian(tx, id, auth.user.id);
       const links = await tx.delete(parentLinks).where(eq(parentLinks.guardianId, id)).returning({ userId: parentLinks.userId });
       for (const { userId } of links) {
         // Still a parent here through another family record? Keep the account; else it leaves the

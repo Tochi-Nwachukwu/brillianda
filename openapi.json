@@ -4075,6 +4075,238 @@
           "published"
         ]
       },
+      "ParentLinksPage": {
+        "type": "object",
+        "properties": {
+          "schoolName": {
+            "type": "string"
+          },
+          "arms": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "section": {
+                  "type": "string",
+                  "enum": [
+                    "preschool",
+                    "primary",
+                    "junior",
+                    "senior"
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "label",
+                "section"
+              ]
+            }
+          },
+          "students": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "studentId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "fullName": {
+                  "type": "string"
+                },
+                "admissionNo": {
+                  "type": "string"
+                },
+                "armId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "armLabel": {
+                  "type": "string"
+                },
+                "section": {
+                  "type": "string",
+                  "enum": [
+                    "preschool",
+                    "primary",
+                    "junior",
+                    "senior"
+                  ]
+                },
+                "guardianName": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "access": {
+                  "type": "string",
+                  "enum": [
+                    "none",
+                    "invited",
+                    "active"
+                  ],
+                  "description": "Whether the child's guardian uses the parent app; none without a guardian"
+                },
+                "link": {
+                  "type": [
+                    "object",
+                    "null"
+                  ],
+                  "properties": {
+                    "url": {
+                      "type": "string",
+                      "format": "uri"
+                    },
+                    "expiresAt": {
+                      "type": "integer",
+                      "description": "Milliseconds since 1970"
+                    }
+                  },
+                  "required": [
+                    "url",
+                    "expiresAt"
+                  ],
+                  "description": "The child's unused link, if one was made"
+                }
+              },
+              "required": [
+                "studentId",
+                "fullName",
+                "admissionNo",
+                "armId",
+                "armLabel",
+                "guardianName",
+                "access",
+                "link"
+              ]
+            }
+          }
+        },
+        "required": [
+          "schoolName",
+          "arms",
+          "students"
+        ]
+      },
+      "MadeParentLinks": {
+        "type": "object",
+        "properties": {
+          "links": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "url": {
+                  "type": "string",
+                  "format": "uri"
+                },
+                "expiresAt": {
+                  "type": "integer",
+                  "description": "Milliseconds since 1970"
+                },
+                "studentId": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              },
+              "required": [
+                "url",
+                "expiresAt",
+                "studentId"
+              ]
+            }
+          }
+        },
+        "required": [
+          "links"
+        ]
+      },
+      "MakeParentLinks": {
+        "type": "object",
+        "properties": {
+          "studentIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "minItems": 1,
+            "maxItems": 200
+          }
+        },
+        "required": [
+          "studentIds"
+        ]
+      },
+      "ParentLinkPreview": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "open",
+              "used",
+              "expired",
+              "invalid"
+            ]
+          },
+          "schoolName": {
+            "type": "string"
+          },
+          "childName": {
+            "type": "string"
+          },
+          "className": {
+            "type": "string"
+          },
+          "guardianName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "status",
+          "schoolName",
+          "childName",
+          "className",
+          "guardianName"
+        ]
+      },
+      "AcceptParentLink": {
+        "type": "object",
+        "properties": {
+          "fullName": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 120
+          },
+          "email": {
+            "type": "string",
+            "maxLength": 254,
+            "format": "email"
+          },
+          "phone": {
+            "type": "string",
+            "maxLength": 30
+          },
+          "password": {
+            "type": "string",
+            "minLength": 8,
+            "maxLength": 128
+          }
+        }
+      },
       "ProfileName": {
         "type": "object",
         "properties": {
@@ -13720,6 +13952,259 @@
           },
           "404": {
             "description": "No such guardian here",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/parent-links": {
+      "get": {
+        "tags": [
+          "parents"
+        ],
+        "summary": "The Parent links page: current students, their guardian's parent-app access, and each child's unused link",
+        "responses": {
+          "200": {
+            "description": "The page",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ParentLinksPage"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in to this school",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Owners and admins only",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "parents"
+        ],
+        "summary": "Make a link for each child (up to 200), lasting 30 days. A new link replaces the child's unused one. Children whose guardian already uses the parent app, and unknown or former students, are left out",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MakeParentLinks"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Made",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MadeParentLinks"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in to this school",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Owners and admins only",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "e.g. #/studentIds",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/parent-links/{token}": {
+      "get": {
+        "tags": [
+          "parents"
+        ],
+        "summary": "(No session) What a parent sees before setting up: the school, the child's name and class, and the guardian's name. Nothing else, since links get forwarded",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 200
+            },
+            "required": true,
+            "name": "token",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The link",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ParentLinkPreview"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No active school here",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "rate_limited",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/parent-links/{token}/accept": {
+      "post": {
+        "tags": [
+          "parents"
+        ],
+        "summary": "(No session) { fullName, email, phone?, password }: make the parent's account, attach it to the child, sign in. Or, signed in as a parent here, no fields: add this child to the account",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 200
+            },
+            "required": true,
+            "name": "token",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AcceptParentLink"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Joined (signed in) or the child added"
+          },
+          "401": {
+            "description": "No fields and not signed in as a parent here",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Signed in here, but not as a parent",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No active school here",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "conflict: the email already has an account (#/email)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "link_invalid: used, expired, replaced or unknown",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "A field needs fixing, e.g. #/phone",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "rate_limited",
             "content": {
               "application/problem+json": {
                 "schema": {

@@ -174,3 +174,16 @@ drop `timetables` with a `-- safety: allow drop-table because …` line.
 
 `PUT /v1/timetable/periods` and `/v1/timetable/document` stay as the first group's, so the front end
 can switch in its own time.
+
+## 13. Parent links: tokens derived from the row, not stored (1 December 2026)
+
+The Parent links page has to show a child's unused link again after a reload, but CLAUDE.md says
+never to store a raw token. So a link's token is `HMAC(AUTH_SECRET, "parent-link", id)` (base64url,
+43 characters): the server can rebuild it from the row's id whenever the page needs it, and only
+`HMAC(AUTH_SECRET, "parent-link-lookup", token)` is stored, for lookup. A database copy alone can't
+produce a working link. Rotating `AUTH_SECRET` retires every unused link (schools make new ones).
+
+The account a link makes has an unverified email, since nothing was sent to that address; anyone
+holding a valid link could type someone else's email. The link is what the school vouches for, not
+the email. A magic-link sign-in verifies it later. An email that already has an account is refused
+(409) rather than attached, so a link can't be used to join someone else's account to a child.

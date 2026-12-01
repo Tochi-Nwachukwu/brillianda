@@ -351,6 +351,20 @@
       "when": 1795175028161,
       "tag": "0049_force_rls_timetable_groups",
       "breakpoints": true
+    },
+    {
+      "idx": 50,
+      "version": "7",
+      "when": 1796113080548,
+      "tag": "0050_parent_join_links",
+      "breakpoints": true
+    },
+    {
+      "idx": 51,
+      "version": "7",
+      "when": 1796113081858,
+      "tag": "0051_force_rls_parent_join_links",
+      "breakpoints": true
     }
   ]
 }

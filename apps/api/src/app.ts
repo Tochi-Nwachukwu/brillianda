@@ -23,6 +23,7 @@ import { brandingRoutes } from "./routes/branding.js";
 import { trialRoutes } from "./routes/trials.js";
 import { teacherRoutes } from "./routes/teachers.js";
 import { parentRoutes } from "./routes/parents.js";
+import { parentLinkRoutes } from "./routes/parent-links.js";
 import { profileRoutes } from "./routes/profile.js";
 import { teamRoutes } from "./routes/team.js";
 import { resultsRoutes } from "./routes/results.js";
@@ -169,6 +170,7 @@ export function createApp(deps: AppDeps) {
   app.route("/", changeRoutes);
   app.route("/", teacherRoutes);
   app.route("/", parentRoutes);
+  app.route("/", parentLinkRoutes);
   app.route("/", profileRoutes);
   app.route("/", teamRoutes);
   app.route("/", resultsRoutes);

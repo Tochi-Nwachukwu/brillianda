@@ -38,6 +38,8 @@ export const RATE_RULES = {
   emailLinkPerIp: { name: "email-link:ip", limit: 10, windowSec: 3600 },
   emailLinkPerEmail: { name: "email-link:email", limit: 3, windowSec: 3600 },
   tokenRedeemPerIp: { name: "token-redeem:ip", limit: 30, windowSec: 600 },
+  /** Parent links are public: opening and accepting them, per address. */
+  parentLinkPerIp: { name: "parent-link:ip", limit: 30, windowSec: 600 },
   invitePerUser: { name: "invite:user", limit: 50, windowSec: 86_400 },
   trialPerIp: { name: "trial:ip", limit: 5, windowSec: 3600 },
   profilePerUser: { name: "profile:user", limit: 30, windowSec: 600 },
