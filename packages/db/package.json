@@ -20,14 +20,14 @@
   },
   "dependencies": {
     "@brillianda/core": "workspace:*",
-    "drizzle-orm": "^0.45.0",
+    "drizzle-orm": "^0.45.4",
     "pg": "^8.16.3",
     "uuidv7": "^1.0.2"
   },
   "devDependencies": {
     "@types/pg": "^8.15.6",
     "drizzle-kit": "^0.31.7",
-    "tsx": "^4.20.6",
+    "tsx": "^4.23.16",
     "vitest": "^4.0.10"
   }
 }
